@@ -153,28 +153,58 @@ namespace OnlineShopTAR25.RealEstateTest
             Assert.NotEqual(createRealEstate.ModifiedAt, result.ModifiedAt);
         }
 
-        //Kasutame ankeeti, kus kõik andmed on NULL
+//kasutame ankeeti, kus kõik andmed on NULL
         //tuleb kasutada Create ja Update ära
         [Fact]
-        public async Task ValueIsNull_Use_UpdateAnd_Create()
+        public async Task ShouldNot_UpdateRealEstate_WhenDidNotUpdateData()
         {
             //arrange
-            RealEstateDto dto = MockRealEstateDataNULL();
-            RealEstateDto nulldto = MockRealEstateDataUpdate();
+            //kasutate MockRealEstateData meetodit, kus on andmed
+            //tuleb kasutada Create meetodit, et andmed luua
+            RealEstateDto dto = MockRealEstateData();
+            RealEstateDto nullDto = MockRealEstateDataNULL();
 
+            //tuleb teha uus meetod nimega MockNullRealEstateData(),
+            //kus on tühjad andmed e null või ""
             var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
-            //act
+            var result = await Svc<IRealEstateServices>().Update(nullDto);
 
-            var createNullRealEstate = await Svc<IRealEstateServices>().Update(nulldto);
-
-            //assert
-            Assert.Equal(createNullRealEstate.Area, nulldto.Area);
-            Assert.Equal(createNullRealEstate.Address, nulldto.Address);
-            Assert.Equal(createNullRealEstate.RoomNumber, nulldto.RoomNumber);
-            Assert.Equal(createNullRealEstate.BuildingType, nulldto.BuildingType);
-            Assert.Equal(createNullRealEstate.CreateAt, nulldto.CreateAt);
-            Assert.Equal(createNullRealEstate.ModifiedAt, nulldto.ModifiedAt);
+            //Assert
+            //toimub võrdlemine, et andmed ei ole võrdsed
+            Assert.NotEqual(createRealEstate.Id, result.Id);
+            Assert.NotEqual(createRealEstate.Address, result.Address);
         }
+
+        [Fact]
+        public async Task ShouldCreateData_CreateRealEstateWithNegatveArea_WhenAreaIsnegative()
+        {
+            //arrange
+            RealEstateDto negativedto = NegativeMockRealEstateData();
+            //Act
+            var NegativeRealEstate = await Svc<IRealEstateServices>().Create(negativedto);
+            //Assert
+            Assert.NotNull(NegativeRealEstate);
+        }
+
+        //test kontrollib, et kas RealEstate kustutamisel
+        //kaob ankeet süsteemist
+        //tuleb kasutada Assertis Equal ja Null
+        [Fact]
+        public async Task Should()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+            //Act
+            var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
+            var deleteRealEstate = await Svc<IRealEstateServices>().Delete((Guid)createRealEstate.Id);
+            var result = await Svc<IRealEstateServices>()
+                .Details((Guid)createRealEstate.Id);
+            //Assert
+            Assert.Equal(createRealEstate.Id, deleteRealEstate.Id);
+            Assert.Null(result);
+
+        }
+
 
 
 
@@ -186,6 +216,18 @@ namespace OnlineShopTAR25.RealEstateTest
                 Address = "Test location",
                 RoomNumber = 3,
                 BuildingType = "house",
+                CreateAt = DateTime.Now,
+                ModifiedAt = DateTime.Now,
+            };
+        }
+        private RealEstateDto NegativeMockRealEstateData()
+        {
+            return new RealEstateDto
+            {
+                Area = -55,
+                Address = "Location test",
+                RoomNumber = -3,
+                BuildingType = "esuoh",
                 CreateAt = DateTime.Now,
                 ModifiedAt = DateTime.Now,
             };
@@ -220,7 +262,7 @@ namespace OnlineShopTAR25.RealEstateTest
             {
                 Area = null,
                 Address = null,
-                RoomNumber = null,
+                RoomNumber = 0,
                 BuildingType = null,
                 CreateAt = null,
                 ModifiedAt = null,
