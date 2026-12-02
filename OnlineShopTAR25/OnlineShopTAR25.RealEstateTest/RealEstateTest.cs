@@ -205,6 +205,67 @@ namespace OnlineShopTAR25.RealEstateTest
 
         }
 
+        //kontrollime, kas ModifiedAt muutub peale uuendamist
+
+        //test kontrollib, et Realestate RoomNumber-i uuendamisel muutuks see DB-s ära
+        [Fact]
+        public async Task Should_UpdateRealestateRoomNumberInDatabase_WhenUpdate()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+            var createdRealEstate = await Svc<IRealEstateServices>().Create(dto);
+
+            //loo täiesti uus DTO uuendamiseks, kus tracking viga ei teki
+            RealEstateDto updateDto = MockRealEstateDataUpdate();
+            //Act
+            updateDto.RoomNumber = 10;
+            //kasutada Create-i, et vältida viga
+             var result = await Svc<IRealEstateServices>().Update(updateDto);
+
+            //Assert
+            //kuidas teha Assertis niimodi, et kas uuendas tubade arvu nr 10 peale
+            Assert.Equal(10, result.RoomNumber);
+            Assert.NotEqual(createdRealEstate.RoomNumber, updateDto.RoomNumber);
+        }
+        [Fact]
+        public async Task Should_UpdateRealestateModifiedAtInDatabase_WhenUpdate()
+        {
+            //Arrange
+            var create = await Svc<IRealEstateServices>().Create(MockRealEstateData());
+
+            //Act
+            var update = await Svc<IRealEstateServices>().Create(MockRealEstateData2());
+
+
+            //Assert
+            Assert.NotEqual(create.ModifiedAt, update.ModifiedAt);
+        }
+
+        //Kasuta Assert.NotNull, et kontrollida, kas objekt leiti.
+        [Fact]
+        public async Task kontrollidakasobjektleidi()
+        {
+            RealEstateDto dto = MockRealEstateData();
+            var create1 = await Svc<IRealEstateServices>().Create(dto);
+
+            Assert.NotNull(create1);
+        }
+
+
+        //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
+        [Fact]
+        public async Task shoulds()
+        {
+            RealEstateDto dto = MockRealEstateData();
+
+            var create
+            var delete= await Svc<IRealEstateServices>.(delete((Guid)))
+        }
+
+        // Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
+        //Kasuta Assert.ThrowsAsync<TExeption>, kui teenus peab vigase sisendi korral erindi viskama
+        //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
+
 
 
 
