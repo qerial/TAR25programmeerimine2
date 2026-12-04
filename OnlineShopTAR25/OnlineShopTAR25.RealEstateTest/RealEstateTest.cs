@@ -242,31 +242,39 @@ namespace OnlineShopTAR25.RealEstateTest
         }
 
         //Kasuta Assert.NotNull, et kontrollida, kas objekt leiti.
-        [Fact]
-        public async Task kontrollidakasobjektleidi()
-        {
-            RealEstateDto dto = MockRealEstateData();
-            var create1 = await Svc<IRealEstateServices>().Create(dto);
-
-            Assert.NotNull(create1);
-        }
-
-
         //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
-        [Fact]
-        public async Task shoulds()
-        {
-            RealEstateDto dto = MockRealEstateData();
-
-            var create
-            var delete= await Svc<IRealEstateServices>.(delete((Guid)))
-        }
-
         // Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
         //Kasuta Assert.ThrowsAsync<TExeption>, kui teenus peab vigase sisendi korral erindi viskama
         //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
 
+        //teha test, kus kogu ankeet on väärtused null ja lisada see andmebaasi
+        [Fact]
+        public async Task ShouldAddRealestate_WhenValueNull()
+        {
+            RealEstateDto dto = new()
+            {
 
+            //Arrange
+                Area = null,
+                Address = null,
+                RoomNumber = null,
+                BuildingType = null,
+                CreateAt = null,
+                ModifiedAt = null
+            };
+            //Act
+            var createDto = await Svc<IRealEstateServices>().Create(dto);
+            //Assert
+            Assert.NotNull(createDto);
+        }
+
+        //kus alguses tehakse create ja siis detailAsync
+
+        [Fact]
+        public async Task Should_ReturnRealEstate_WhenCorrectData()
+        {
+
+        }
 
 
         private RealEstateDto MockRealEstateData()
